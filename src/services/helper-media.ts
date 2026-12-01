@@ -137,24 +137,33 @@ export async function processHelperMedia(input: {
   const submissionId = String(input.sourceChatId) + ":" + String(input.sourceMessageId);
   const submissions = input.db.collection<HelperSubmissionDocument>("helper_submissions");
   const existing = await submissions.findOne({ _id: submissionId });
-  if (existing) return { status: "duplicate" };
-
   const now = new Date();
-  try {
-    await submissions.insertOne({
-      _id: submissionId,
-      status: "processing",
-      sourceChatId: String(input.sourceChatId),
-      sourceMessageId: input.sourceMessageId,
-      userId: input.userId,
-      createdAt: now,
-      updatedAt: now
-    });
-  } catch (error) {
-    if (typeof error === "object" && error !== null && "code" in error && error.code === 11000) {
-      return { status: "duplicate" };
+  if (existing) {
+    if (existing.status !== "failed") return { status: "duplicate" };
+    // Reclaim only a failed submission. The status predicate makes concurrent retries
+    // mutually exclusive and prevents a second copy from being delivered.
+    const reclaimed = await submissions.updateOne(
+      { _id: submissionId, status: "failed" },
+      { $set: { status: "processing", updatedAt: now }, $unset: { lastError: "" } }
+    );
+    if (reclaimed.modifiedCount !== 1) return { status: "duplicate" };
+  } else {
+    try {
+      await submissions.insertOne({
+        _id: submissionId,
+        status: "processing",
+        sourceChatId: String(input.sourceChatId),
+        sourceMessageId: input.sourceMessageId,
+        userId: input.userId,
+        createdAt: now,
+        updatedAt: now
+      });
+    } catch (error) {
+      if (typeof error === "object" && error !== null && "code" in error && error.code === 11000) {
+        return { status: "duplicate" };
+      }
+      throw error;
     }
-    throw error;
   }
 
   let copiedMessageId: number | undefined;
