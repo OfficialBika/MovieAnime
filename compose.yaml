@@ -22,6 +22,7 @@ services:
   anime-forwarder:
     build: .
     env_file: .env
+    profiles: ["session"]
     restart: unless-stopped
     command: ["node", "dist/importer/auto-forwarder.js"]
     depends_on:
