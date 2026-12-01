@@ -63,8 +63,8 @@ bot.command("startfw",async ctx=>{
   const now=new Date();
   await db.collection("auto_forward_routes").updateOne(
    {_id:sourceChannelId},
-   {$set:{sourceChannelId,targetChannelId,animeTitle,enabled:true,lastProcessedMessageId:0,updatedAt:now},
-    $setOnInsert:{createdAt:now}},
+   {$set:{sourceChannelId,targetChannelId,animeTitle,enabled:true,updatedAt:now},
+    $setOnInsert:{createdAt:now,lastProcessedMessageId:0}},
    {upsert:true}
   );
   await ctx.reply(
