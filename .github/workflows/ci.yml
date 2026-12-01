@@ -1,11 +1,20 @@
 name: CI
+
 on:
   push:
-    branches: ["main"]
+    branches:
+      - main
+      - feat/session-auto-forward
+      - feat/production-hardening
   pull_request:
-    branches: ["main"]
+
 permissions:
   contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
