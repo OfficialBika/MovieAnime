@@ -232,7 +232,7 @@ export function registerHelperSystem(bot: Bot, db: Db, admins: ReadonlySet<numbe
 
     const forwardOrigin = message.forward_origin;
     if (forwardOrigin?.type === "channel") {
-      const sessionIdentity = await db.collection<Document>("system_settings").findOne({ _id: "telegram_user_session" });
+      const sessionIdentity = await db.collection<{ _id: string; [key: string]: any }>("system_settings").findOne({ _id: "telegram_user_session" });
       if (sessionIdentity && String(sessionIdentity.userId) === String(ctx.from.id)) {
         try {
           const result = await processAutoForwardMedia({
