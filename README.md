@@ -63,10 +63,15 @@ Copy `.env.example` to `.env`, configure secrets and IDs, then build and start t
 ```bash
 docker compose up -d --build
 docker compose ps
-docker compose logs -f anime-bot anime-forwarder anime-delete-worker
+docker compose logs -f anime-bot anime-delete-worker
 ```
 
-Compose starts MongoDB, the bot, the session forwarder, and the delete worker. MongoDB data is stored in the `anime_mongodb_data` named volume.
+By default, Compose starts MongoDB, the bot, and the delete worker. MongoDB data is stored in the `anime_mongodb_data` named volume. The MTProto forwarder is optional and uses the `session` profile so it does not restart-loop when no user session has been configured. After configuring all three MTProto variables, start it with:
+
+```bash
+docker compose --profile session up -d --build anime-forwarder
+docker compose logs -f anime-forwarder
+```
 
 Run a one-time historical import for a registered channel:
 
